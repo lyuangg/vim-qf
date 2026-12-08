@@ -1,0 +1,144 @@
+*qf.txt*	Quickfix enhancements for Vim		*vim-qf*
+
+==============================================================================
+CONTENTS							*vim-qf-contents*
+
+  1. Introduction ........................ |vim-qf-intro|
+  2. Requirements ........................ |vim-qf-requirements|
+  3. Commands ............................ |vim-qf-commands|
+  4. Mappings ............................ |vim-qf-mappings|
+  5. Preview ............................. |vim-qf-preview|
+  6. Options ............................ |vim-qf-options|
+  7. Highlight groups .................... |vim-qf-highlight|
+  8. License ............................. |vim-qf-license|
+
+==============================================================================
+1. INTRODUCTION						*vim-qf-intro*
+
+vim-qf improves the quickfix window: search results are opened and focused
+automatically, the entry under the cursor is shown in a floating preview
+while moving, and a few keys make browsing files faster.
+
+Location list windows (|location-list-window|) get the same behavior.
+
+==============================================================================
+2. REQUIREMENTS					*vim-qf-requirements*
+
+Vim 9.0 or newer with the |+popupwin| feature.  Neovim is not supported.
+
+==============================================================================
+3. COMMANDS						*vim-qf-commands*
+
+:QfToggle						*:QfToggle*
+		Open the quickfix window when it is closed, close it when it
+		is open.  When there is no quickfix list but the current
+		window has a location list, the location list window is opened
+		instead.  The cursor moves to the opened window.
+
+:QfSplit						*:QfSplit*
+		Open the entry under the cursor in a horizontal split above the
+		list window.  Same as pressing `s` in the list window.
+
+==============================================================================
+4. MAPPINGS						*vim-qf-mappings*
+
+The following buffer-local mappings are installed in quickfix and location
+list windows:
+
+	Key		Action ~
+	q		Close the list window and the preview.
+	<CR>		Open the entry under the cursor.
+	<C-t>		Open the entry in a new tab.
+	s		Open the entry in a horizontal split.
+	dd		Delete the entry under the cursor.
+	<C-n>		Go to the next file.
+	<C-p>		Go to the previous file.
+	J		Scroll the preview down.
+	K		Scroll the preview up.
+
+<C-t> opens the entry in a new tab and moves the cursor there; the list
+window stays in the original tab.  `s` splits the window above the list, so
+the list stays visible.  `dd` removes the entry from the current quickfix or
+location list and moves to the next entry; the window is closed when the list
+becomes empty.
+
+The keys can be changed or disabled with |g:qf_keys|.  Each action also has a
+<Plug> mapping:
+
+	<Plug>(qf-close)	  <Plug>(qf-open)
+	<Plug>(qf-open-tab)	  <Plug>(qf-open-split)
+	<Plug>(qf-delete)	  <Plug>(qf-next-file)
+	<Plug>(qf-prev-file)	  <Plug>(qf-scroll-down)
+	<Plug>(qf-scroll-up)
+
+The plugin defines <Plug>(qf-toggle) and maps it to <Leader>cc when that key
+is free.  It toggles the quickfix window like |:QfToggle|.  See
+|g:qf_default_mappings| and |g:qf_map_toggle|.
+
+==============================================================================
+5. PREVIEW						*vim-qf-preview*
+
+After a quickfix command such as |:grep|, |:vimgrep|, |:make| or |:cfile|,
+the list window is opened and focused.  Moving the cursor in the list shows
+the current entry in a floating preview that fills the space above the list
+window.
+
+The file is read into an internal scratch buffer and displayed in a popup; the
+file itself is not opened in a buffer or window.  The entry line is
+highlighted.
+
+Pressing <CR> closes the preview and opens the entry for real in a normal
+window.  The list window stays open.
+
+Files larger than |g:qf_preview_max_size| are not previewed.
+
+==============================================================================
+6. OPTIONS						*vim-qf-options*
+
+*g:qf_default_mappings*
+		When non-zero, map |g:qf_map_toggle| to <Plug>(qf-toggle)
+		unless the key is already mapped.  Default: 1
+
+*g:qf_map_toggle*
+		Key for <Plug>(qf-toggle).  Default: "<leader>cc"
+
+*g:qf_keys*
+		Dictionary overriding the list window keys.  Values are a key
+		string or a list of key strings; an empty value disables an
+		action.  Supported actions: "close", "open", "open_tab",
+		"open_split", "delete", "next_file", "prev_file",
+		"scroll_down", "scroll_up".  Example: >
+			let g:qf_keys = {'open': ['<CR>', '<2-LeftMouse>'],
+			      \ 'next_file': ']q', 'prev_file': '[q'}
+<
+*g:qf_focus_after_search*
+		When non-zero, focus the list window after a quickfix command.
+		Default: 1
+
+*g:qf_preview_max_size*
+		Largest file, in bytes, that is previewed.  Default: 2097152
+
+*g:qf_preview_wrap*
+		When non-zero, wrap long lines in the preview.  Default: 0
+
+*g:qf_preview_scroll_lines*
+		Number of lines scrolled by J and K.  Default: 1
+
+*g:qf_preview_filetypes*
+		Dictionary mapping a file extension or a base name to a
+		filetype for the preview.  It is checked before the built-in
+		table.  Example: >
+			let g:qf_preview_filetypes = {'blade': 'html'}
+<
+==============================================================================
+7. HIGHLIGHT GROUPS					*vim-qf-highlight*
+
+QfPreviewLine	Line of the quickfix entry in the preview.  Linked to
+		|hl-QuickFixLine| by default.
+
+==============================================================================
+8. LICENSE						*vim-qf-license*
+
+MIT License.  See the LICENSE file.
+
+ vim:tw=78:ts=8:ft=help:norl:
